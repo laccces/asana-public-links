@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project View</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #f5f7fa;
+      --color-surface: #ffffff;
+      --color-surface-alt: #f0f2f5;
+      --color-text: #111111;
+      --color-text-muted: #6b7280;
+      --color-border: #e5e7eb;
+      --color-accent: #b7e39b;
+      --color-header-bg: #111111;
+      --color-header-text: #f5f7fa;
+      --color-milestone-bg: #f7fdf4;
+      --color-milestone-border: #b7e39b;
+      --font-family: system-ui, -apple-system, sans-serif;
+      --radius: 8px;
+      --radius-sm: 4px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--color-header-bg);
+      color: var(--color-header-text);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-wordmark {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--color-header-text);
+    }
+
+    .header-wordmark span.accent {
+      color: var(--color-accent);
+    }
+
+    .header-project-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.2px;
+    }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 32px 24px 48px;
+    }
+
+    /* PROJECT CARD */
+    .project-card {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+      border-top: 3px solid var(--color-accent);
+    }
+
+    .project-card-main {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .project-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+      color: var(--color-text);
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .project-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .project-meta-item strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .project-status-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .project-status-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--color-text-muted);
+    }
+
+    /* STATUS BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .badge-complete    { background: #22c55e; color: #fff; }
+    .badge-inprogress  { background: #3b82f6; color: #fff; }
+    .badge-upcoming    { background: #9ca3af; color: #fff; }
+    .badge-atrisk      { background: #f59e0b; color: #fff; }
+    .badge-blocked     { background: #ef4444; color: #fff; }
+    .badge-ontrack     { background: #22c55e; color: #fff; }
+
+    /* SECTIONS */
+    .sections { display: flex; flex-direction: column; gap: 20px; }
+
+    .section-wrapper {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 16px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+      transition: background 0.15s;
+      gap: 12px;
+    }
+
+    .section-header:hover {
+      background: var(--color-surface-alt);
+    }
+
+    .section-header:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .section-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.2px;
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      background: var(--color-surface-alt);
+      border-radius: 20px;
+      padding: 1px 8px;
+    }
+
+    .chevron {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--color-text-muted);
+      transition: transform 0.22s ease;
+    }
+
+    .section-wrapper[data-expanded="false"] .chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* COLUMN HEADERS */
+    .column-headers {
+      display: grid;
+      grid-template-columns: 1fr 140px 140px 140px;
+      padding: 8px 20px;
+      background: var(--color-surface-alt);
+      border-bottom: 1px solid var(--color-border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--color-text-muted);
+    }
+
+    .col-right { text-align: right; }
+
+    /* ITEM LIST */
+    .item-list {
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.22s ease;
+    }
+
+    .section-wrapper[data-expanded="false"] .item-list {
+      max-height: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section-wrapper[data-expanded="true"] .item-list {
+      opacity: 1;
+    }
+
+    /* TASK ROW */
+    .task-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 140px 140px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--color-border);
+      align-items: start;
+      transition: background 0.12s;
+      gap: 8px;
+    }
+
+    .task-row:last-child { border-bottom: none; }
+
+    .task-row:hover { background: var(--color-surface-alt); }
+
+    .task-row.is-milestone {
+      background: var(--color-milestone-bg);
+      border-left: 3px solid var(--color-milestone-border);
+      padding-left: 17px;
+    }
+
+    .task-row.is-milestone:hover {
+      background: #eef9e9;
+    }
+
+    .task-title-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .task-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .milestone-icon {
+      color: #4ade80;
+      font-size: 13px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text);
+      line-height: 1.4;
+    }
+
+    .task-row.is-milestone .task-title {
+      font-weight: 700;
+    }
+
+    .task-note {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+      padding-left: 20px;
+    }
+
+    .task-date {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      text-align: right;
+      padding-top: 1px;
+    }
+
+    .task-date.has-date { color: var(--color-text); }
+
+    .task-status-cell {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 1px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--color-header-bg);
+      color: rgba(255,255,255,0.5);
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 12px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-powered {
+      color: var(--color-accent);
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    /* NEUTRAL BRAND OVERRIDES */
+    body.brand-neutral {
+      --color-header-bg: #374151;
+      --color-header-text: #f9fafb;
+      --color-accent: #6366f1;
+      --color-milestone-bg: #f5f3ff;
+      --color-milestone-border: #a5b4fc;
+      --font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body.brand-neutral .header-wordmark span.accent {
+      color: #a5b4fc;
+    }
+
+    body.brand-neutral .project-card {
+      border-top-color: #6366f1;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      main { padding: 20px 16px 40px; }
+
+      .header-inner { padding: 0 16px; }
+
+      .project-card {
+        padding: 18px 18px;
+        flex-direction: column;
+      }
+
+      .project-status-wrap {
+        align-items: flex-start;
+      }
+
+      .column-headers { display: none; }
+
+      .task-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px 16px;
+      }
+
+      .task-row.is-milestone {
+        padding-left: 13px;
+      }
+
+      .task-date, .task-status-cell {
+        text-align: left;
+        justify-content: flex-start;
+      }
+
+      .task-date::before {
+        color: var(--color-text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-right: 6px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    /* PRINT */
+    @media print {
+      header { position: static; box-shadow: none; }
+
+      .section-header { cursor: default; pointer-events: none; }
+
+      .chevron { display: none; }
+
+      .item-list {
+        max-height: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+
+      .section-wrapper[data-expanded="false"] .item-list {
+        max-height: none !important;
+        opacity: 1 !important;
+      }
+
+      body { font-size: 12px; }
+
+      .task-row:hover { background: transparent; }
+
+      footer { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const CONFIG = {
+      brand: 'gravity',
+      showContact: true,
+      showNotes: true,
+      showLaunchDate: true,
+    };
+
+    const PROJECT_DATA = {
+      "project": {
+        "name": "Brand Refresh 2026",
+        "status": "On track",
+        "primary_contact": "Sarah Mitchell",
+        "last_updated": "2026-06-01"
+      },
+      "sections": [
+        {
+          "name": "Discovery & Strategy",
+          "items": [
+            { "title": "Project kickoff", "type": "milestone", "due_date": "2026-05-10", "launch_date": "", "client_status": "Complete", "client_note": "Kickoff call held, scope agreed and signed off" },
+            { "title": "Stakeholder interviews", "type": "task", "due_date": "2026-05-20", "launch_date": "", "client_status": "Complete", "client_note": "" },
+            { "title": "Competitive audit", "type": "task", "due_date": "2026-05-28", "launch_date": "", "client_status": "Complete", "client_note": "" },
+            { "title": "Strategy presentation", "type": "milestone", "due_date": "2026-06-04", "launch_date": "", "client_status": "In progress", "client_note": "Deck in final review, presentation scheduled for 4 Jun" }
+          ]
+        },
+        {
+          "name": "Creative Development",
+          "items": [
+            { "title": "Mood board & visual direction", "type": "task", "due_date": "2026-06-12", "launch_date": "", "client_status": "In progress", "client_note": "" },
+            { "title": "Logo concepts (3 directions)", "type": "milestone", "due_date": "2026-06-20", "launch_date": "", "client_status": "Upcoming", "client_note": "Three distinct concepts will be presented" },
+            { "title": "Brand guidelines draft", "type": "task", "due_date": "2026-07-04", "launch_date": "", "client_status": "Upcoming", "client_note": "" },
+            { "title": "Copywriting — brand voice & tone", "type": "task", "due_date": "2026-06-25", "launch_date": "", "client_status": "At risk", "client_note": "Awaiting approved messaging brief from client — needed by 10 Jun to stay on schedule" }
+          ]
+        },
+        {
+          "name": "Production & Launch",
+          "items": [
+            { "title": "Website redesign", "type": "task", "due_date": "2026-07-18", "launch_date": "2026-08-01", "client_status": "Upcoming", "client_note": "" },
+            { "title": "Social asset templates", "type": "task", "due_date": "2026-07-25", "launch_date": "", "client_status": "Upcoming", "client_note": "" },
+            { "title": "Brand launch", "type": "milestone", "due_date": "2026-08-01", "launch_date": "2026-08-01", "client_status": "Blocked", "client_note": "Contingent on legal clearance of new logo — legal review not yet started" },
+            { "title": "Post-launch review", "type": "task", "due_date": "", "launch_date": "", "client_status": "Upcoming", "client_note": "" }
+          ]
+        }
+      ]
+    };
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    function statusToBadgeClass(status) {
+      switch (status) {
+        case 'Complete':    return 'badge-complete';
+        case 'In progress': return 'badge-inprogress';
+        case 'Upcoming':    return 'badge-upcoming';
+        case 'At risk':     return 'badge-atrisk';
+        case 'Blocked':     return 'badge-blocked';
+        case 'On track':    return 'badge-ontrack';
+        default:            return 'badge-upcoming';
+      }
+    }
+
+    function sortItems(items) {
+      return [...items].sort((a, b) => {
+        if (!a.due_date && !b.due_date) return 0;
+        if (!a.due_date) return 1;
+        if (!b.due_date) return -1;
+        return new Date(a.due_date) - new Date(b.due_date);
+      });
+    }
+
+    function applyBrand() {
+      const body = document.body;
+      if (CONFIG.brand === 'gravity') {
+        body.classList.add('brand-gravity');
+        body.classList.remove('brand-neutral');
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap';
+        document.head.appendChild(link);
+        document.documentElement.style.setProperty('--font-family', "'Poppins', system-ui, sans-serif");
+        document.documentElement.style.setProperty('--color-accent', '#b7e39b');
+        document.documentElement.style.setProperty('--color-header-bg', '#111111');
+        document.documentElement.style.setProperty('--color-header-text', '#f5f7fa');
+        document.documentElement.style.setProperty('--color-milestone-bg', '#f7fdf4');
+        document.documentElement.style.setProperty('--color-milestone-border', '#b7e39b');
+      } else {
+        body.classList.add('brand-neutral');
+        body.classList.remove('brand-gravity');
+      }
+    }
+
+    function render() {
+      applyBrand();
+
+      const project = PROJECT_DATA.project;
+
+      // Build header
+      const header = document.createElement('header');
+      const headerInner = document.createElement('div');
+      headerInner.className = 'header-inner';
+
+      const wordmark = document.createElement('div');
+      wordmark.className = 'header-wordmark';
+      if (CONFIG.brand === 'gravity') {
+        wordmark.innerHTML = 'Gravity <span class="accent">Global</span>';
+      } else {
+        wordmark.textContent = project.name;
+      }
+
+      const projLabel = document.createElement('div');
+      projLabel.className = 'header-project-name';
+      if (CONFIG.brand === 'gravity') {
+        projLabel.textContent = project.name;
+      }
+
+      headerInner.appendChild(wordmark);
+      headerInner.appendChild(projLabel);
+      header.appendChild(headerInner);
+      document.body.insertBefore(header, document.body.firstChild);
+
+      // Build main
+      const main = document.createElement('main');
+
+      // Project card
+      const card = document.createElement('div');
+      card.className = 'project-card';
+
+      const cardMain = document.createElement('div');
+      cardMain.className = 'project-card-main';
+
+      const projName = document.createElement('div');
+      projName.className = 'project-name';
+      projName.textContent = project.name;
+      cardMain.appendChild(projName);
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'project-meta';
+
+      if (CONFIG.showContact && project.primary_contact) {
+        const contactItem = document.createElement('div');
+        contactItem.className = 'project-meta-item';
+        contactItem.innerHTML = '<strong>Contact:</strong> ' + project.primary_contact;
+        metaRow.appendChild(contactItem);
+      }
+
+      const updatedItem = document.createElement('div');
+      updatedItem.className = 'project-meta-item';
+      updatedItem.innerHTML = '<strong>Last updated:</strong> ' + formatDate(project.last_updated);
+      metaRow.appendChild(updatedItem);
+
+      cardMain.appendChild(metaRow);
+      card.appendChild(cardMain);
+
+      const statusWrap = document.createElement('div');
+      statusWrap.className = 'project-status-wrap';
+      const statusLabel = document.createElement('div');
+      statusLabel.className = 'project-status-label';
+      statusLabel.textContent = 'Project Status';
+      const statusBadge = document.createElement('span');
+      statusBadge.className = 'badge ' + statusToBadgeClass(project.status);
+      statusBadge.textContent = project.status;
+      statusWrap.appendChild(statusLabel);
+      statusWrap.appendChild(statusBadge);
+      card.appendChild(statusWrap);
+
+      main.appendChild(card);
+
+      // Sections
+      const sectionsDiv = document.createElement('div');
+      sectionsDiv.className = 'sections';
+
+      PROJECT_DATA.sections.forEach(section => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'section-wrapper';
+        wrapper.setAttribute('data-expanded', 'true');
+
+        const sortedItems = sortItems(section.items);
+
+        // Section toggle button
+        const sectionBtn = document.createElement('button');
+        sectionBtn.className = 'section-header';
+        sectionBtn.setAttribute('aria-expanded', 'true');
+        sectionBtn.setAttribute('aria-controls', 'section-list-' + section.name.replace(/\s+/g, '-'));
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'section-title-wrap';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'section-name';
+        nameEl.textContent = section.name;
+
+        const countEl = document.createElement('span');
+        countEl.className = 'section-count';
+        countEl.textContent = sortedItems.length + ' items';
+
+        titleWrap.appendChild(nameEl);
+        titleWrap.appendChild(countEl);
+
+        const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chevron.setAttribute('class', 'chevron');
+        chevron.setAttribute('viewBox', '0 0 20 20');
+        chevron.setAttribute('fill', 'currentColor');
+        chevron.setAttribute('aria-hidden', 'true');
+        const chevPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        chevPath.setAttribute('fill-rule', 'evenodd');
+        chevPath.setAttribute('d', 'M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z');
+        chevPath.setAttribute('clip-rule', 'evenodd');
+        chevron.appendChild(chevPath);
+
+        sectionBtn.appendChild(titleWrap);
+        sectionBtn.appendChild(chevron);
+        wrapper.appendChild(sectionBtn);
+
+        // Column headers — grid adjusts based on showLaunchDate
+        const colHeaders = document.createElement('div');
+        colHeaders.className = 'column-headers';
+        colHeaders.style.gridTemplateColumns = CONFIG.showLaunchDate ? '1fr 140px 140px 140px' : '1fr 140px 140px';
+        const colTask = document.createElement('div');
+        colTask.textContent = 'Task / Milestone';
+        const colDue = document.createElement('div');
+        colDue.className = 'col-right';
+        colDue.textContent = 'Due Date';
+        colHeaders.appendChild(colTask);
+        colHeaders.appendChild(colDue);
+        if (CONFIG.showLaunchDate) {
+          const colLaunch = document.createElement('div');
+          colLaunch.className = 'col-right';
+          colLaunch.textContent = 'Launch Date';
+          colHeaders.appendChild(colLaunch);
+        }
+        const colStatus = document.createElement('div');
+        colStatus.className = 'col-right';
+        colStatus.textContent = 'Status';
+        colHeaders.appendChild(colStatus);
+        wrapper.appendChild(colHeaders);
+
+        // Item list
+        const itemList = document.createElement('div');
+        itemList.className = 'item-list';
+        itemList.id = 'section-list-' + section.name.replace(/\s+/g, '-');
+
+        const setListHeight = () => {
+          if (wrapper.getAttribute('data-expanded') === 'true') {
+            itemList.style.maxHeight = itemList.scrollHeight + 'px';
+          } else {
+            itemList.style.maxHeight = '0px';
+          }
+        };
+
+        sortedItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'task-row' + (item.type === 'milestone' ? ' is-milestone' : '');
+          row.style.gridTemplateColumns = CONFIG.showLaunchDate ? '1fr 140px 140px 140px' : '1fr 140px 140px';
+
+          // Title cell
+          const titleCell = document.createElement('div');
+          titleCell.className = 'task-title-cell';
+
+          const titleWrapEl = document.createElement('div');
+          titleWrapEl.className = 'task-title-wrap';
+
+          if (item.type === 'milestone') {
+            const icon = document.createElement('span');
+            icon.className = 'milestone-icon';
+            icon.textContent = '◆';
+            icon.setAttribute('aria-label', 'Milestone');
+            titleWrapEl.appendChild(icon);
+          }
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'task-title';
+          titleEl.textContent = item.title;
+          titleWrapEl.appendChild(titleEl);
+          titleCell.appendChild(titleWrapEl);
+
+          if (CONFIG.showNotes && item.client_note) {
+            const noteEl = document.createElement('div');
+            noteEl.className = 'task-note';
+            noteEl.textContent = item.client_note;
+            titleCell.appendChild(noteEl);
+          }
+
+          row.appendChild(titleCell);
+
+          // Due date
+          const dueCell = document.createElement('div');
+          dueCell.className = 'task-date' + (item.due_date ? ' has-date' : '');
+          dueCell.textContent = item.due_date ? formatDate(item.due_date) : '—';
+          row.appendChild(dueCell);
+
+          // Launch date
+          if (CONFIG.showLaunchDate) {
+            const launchCell = document.createElement('div');
+            launchCell.className = 'task-date' + (item.launch_date ? ' has-date' : '');
+            launchCell.textContent = item.launch_date ? formatDate(item.launch_date) : '—';
+            row.appendChild(launchCell);
+          }
+
+          // Status
+          const statusCell = document.createElement('div');
+          statusCell.className = 'task-status-cell';
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + statusToBadgeClass(item.client_status);
+          badge.textContent = item.client_status;
+          statusCell.appendChild(badge);
+          row.appendChild(statusCell);
+
+          itemList.appendChild(row);
+        });
+
+        wrapper.appendChild(itemList);
+
+        // Collapse/expand logic
+        sectionBtn.addEventListener('click', () => {
+          const expanded = wrapper.getAttribute('data-expanded') === 'true';
+          const newVal = expanded ? 'false' : 'true';
+          wrapper.setAttribute('data-expanded', newVal);
+          sectionBtn.setAttribute('aria-expanded', newVal);
+          setListHeight();
+        });
+
+        // Set initial height after appending to DOM
+        requestAnimationFrame(() => {
+          itemList.style.maxHeight = itemList.scrollHeight + 'px';
+        });
+
+        sectionsDiv.appendChild(wrapper);
+      });
+
+      main.appendChild(sectionsDiv);
+      document.body.appendChild(main);
+
+      // Footer
+      const footer = document.createElement('footer');
+      const footerInner = document.createElement('div');
+      footerInner.className = 'footer-inner';
+
+      const updatedText = document.createElement('span');
+      updatedText.textContent = 'Last updated: ' + formatDate(project.last_updated);
+      footerInner.appendChild(updatedText);
+
+      if (CONFIG.brand === 'gravity') {
+        const powered = document.createElement('span');
+        powered.className = 'footer-powered';
+        powered.textContent = 'Powered by Gravity Global';
+        footerInner.appendChild(powered);
+      }
+
+      footer.appendChild(footerInner);
+      document.body.appendChild(footer);
+    }
+
+    render();
+  </script>
+</body>
+</html>
