@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asana Client View Builder</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ─── APP HEADER ─────────────────────────────────────────── */
+
+.app-header {
+  background: #ffffff;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.app-header .wordmark {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: -0.3px;
+}
+
+.app-header .subtitle {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* ─── WIZARD CONTAINER ───────────────────────────────────── */
+
+.wizard-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* ─── STEPPER ────────────────────────────────────────────── */
+
+.stepper {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.stepper-step {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.stepper-step:last-child {
+  flex: 0 0 auto;
+}
+
+.stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.stepper-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #94a3b8;
+}
+
+.stepper-step.active .stepper-circle {
+  background: #5b60e8;
+  border-color: #5b60e8;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(91,96,232,0.15);
+}
+
+.stepper-step.completed .stepper-circle {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+.stepper-step.completed .stepper-circle::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.stepper-step.completed .stepper-circle span {
+  display: none;
+}
+
+.stepper-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.stepper-step.active .stepper-label {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.stepper-step.completed .stepper-label {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.stepper-connector {
+  flex: 1;
+  height: 2px;
+  background: #e2e8f0;
+  margin: 0 12px;
+  transition: background 0.2s;
+  min-width: 20px;
+}
+
+.stepper-connector.completed {
+  background: #22c55e;
+}
+
+@media (max-width: 520px) {
+  .stepper-label {
+    display: none;
+  }
+  .stepper-step.active .stepper-label {
+    display: block;
+  }
+}
+
+/* ─── STEP PANELS ────────────────────────────────────────── */
+
+.step-panel {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+  border: 1px solid #e2e8f0;
+  padding: 32px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.step-panel.hidden {
+  display: none;
+}
+
+.step-panel-header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.step-panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.step-panel-desc {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Step summary bar (completed step recap) */
+
+.step-summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.step-summary-bar .summary-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.step-summary-bar .summary-item strong {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.step-summary-bar .summary-edit {
+  margin-left: auto;
+  font-size: 12px;
+  color: #5b60e8;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.step-summary-bar .summary-edit:hover {
+  color: #4347c4;
+}
+
+/* ─── SECTION DIVIDERS ───────────────────────────────────── */
+
+.step-section {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 24px;
+  margin-top: 24px;
+}
+
+.step-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+  margin-bottom: 16px;
+}
+
+/* ─── FORM ELEMENTS ──────────────────────────────────────── */
+
+.field-group {
+  margin-bottom: 20px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+label .required {
+  color: #ef4444;
+  margin-left: 2px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1e293b;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+  border-color: #5b60e8;
+  box-shadow: 0 0 0 3px rgba(91,96,232,0.12);
+}
+
+input[type="text"]::placeholder,
+input[type="password"]::placeholder,
+input[type="email"]::placeholder,
+input[type="url"]::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+input[type="text"]:disabled,
+input[type="password"]:disabled,
+select:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 36px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.helper-text {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ─── NOTICES / BANNERS ──────────────────────────────────── */
+
+.error-message {
+  font-size: 13px;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.success-banner {
+  font-size: 13px;
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.info-notice {
+  font-size: 13px;
+  color: #3730a3;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+.warning-notice {
+  font-size: 13px;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* ─── TOGGLE SWITCHES ────────────────────────────────────── */
+
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-wrap input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  background: #cbd5e1;
+  border-radius: 11px;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.toggle-wrap input[type="checkbox"]:checked + .toggle-track {
+  background: #5b60e8;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.toggle-wrap input[type="checkbox"]:checked + .toggle-track .toggle-thumb {
+  transform: translateX(18px);
+}
+
+.toggle-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.toggle-label .toggle-desc {
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+  display: block;
+}
+
+/* ─── BUTTONS ────────────────────────────────────────────── */
+
+.btn-primary,
+.btn-secondary,
+.btn-back,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  outline: none;
+}
+
+.btn-primary {
+  background: #5b60e8;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-color: #5b60e8;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #4347c4;
+  border-color: #4347c4;
+  box-shadow: 0 2px 8px rgba(91,96,232,0.3);
+}
+
+.btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px rgba(91,96,232,0.3);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #5b60e8;
+  padding: 10px 20px;
+  border-color: #e2e8f0;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #5b60e8;
+}
+
+.btn-back {
+  background: transparent;
+  color: #64748b;
+  padding: 8px 12px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.btn-back:hover:not(:disabled) {
+  color: #1e293b;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-color: #ef4444;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-back:disabled,
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.btn-group .btn-primary,
+.btn-group .btn-secondary {
+  margin-left: auto;
+}
+
+.btn-group .btn-back {
+  margin-right: auto;
+}
+
+.step-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.step-actions .btn-primary {
+  margin-left: auto;
+}
+
+/* ─── LOADING OVERLAY ────────────────────────────────────── */
+
+.loading-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  gap: 16px;
+}
+
+.loading-overlay.hidden {
+  display: none;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #5b60e8;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  text-align: center;
+}
+
+.loading-subtext {
+  font-size: 12px;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: -8px;
+}
+
+/* ─── RADIO BUTTON GROUPS ────────────────────────────────── */
+
+.radio-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.radio-card {
+  position: relative;
+  cursor: pointer;
+}
+
+.radio-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.radio-card-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+
+.radio-card input[type="radio"]:checked + .radio-card-inner {
+  border-color: #5b60e8;
+  background: #eef2ff;
+  box-shadow: 0 0 0 3px rgba(91,96,232,0.1);
+}
+
+.radio-card:hover .radio-card-inner {
+  border-color: #a5b4fc;
+}
+
+.radio-card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.radio-card-desc {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Brand color swatch */
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(0,0,0,0.1);
+  flex-shrink: 0;
+}
+
+.radio-card-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ─── PREVIEW TABLE (STEP 3) ─────────────────────────────── */
+
+.preview-table-wrap {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.preview-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.preview-table td {
+  padding: 10px 14px;
+  color: #1e293b;
+  border-bottom: 1px solid #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.preview-table tr:last-child td {
+  border-bottom: none;
+}
+
+.preview-table tr.section-heading td {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.preview-table tr:hover:not(.section-heading) td {
+  background: #fafbff;
+}
+
+/* Status badge chips */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-todo { background: #f1f5f9; color: #475569; }
+.badge-inprogress { background: #eff6ff; color: #1d4ed8; }
+.badge-done { background: #f0fdf4; color: #15803d; }
+.badge-blocked { background: #fef2f2; color: #b91c1c; }
+.badge-review { background: #fdf4ff; color: #7e22ce; }
+.badge-warning { background: #fffbeb; color: #92400e; }
+
+/* ─── MISC UTILITY ───────────────────────────────────────── */
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.field-inline label {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 24px 0;
+}
+
+.text-muted { color: #64748b; }
+.text-small { font-size: 12px; }
+.font-semibold { font-weight: 600; }
+
+.hidden { display: none !important; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .wizard-container { padding: 20px 16px; }
+  .step-panel { padding: 20px 16px; }
+  .app-header { padding: 0 16px; }
+  .app-header .subtitle { display: none; }
+  .field-row { grid-template-columns: 1fr; }
+  .radio-group { grid-template-columns: 1fr; }
+
+  .step-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .step-actions .btn-primary,
+  .step-actions .btn-secondary,
+  .step-actions .btn-back {
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+  }
+
+  .btn-group {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .btn-group .btn-primary,
+  .btn-group .btn-secondary,
+  .btn-group .btn-back {
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+  }
+
+  .preview-table td,
+  .preview-table th { padding: 8px 10px; }
+
+  .step-summary-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .step-summary-bar .summary-edit { margin-left: 0; }
+}
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header class="app-header">
+    <div class="wordmark">Gravity Global</div>
+    <div class="subtitle">Asana Client View Builder</div>
+  </header>
+
+  <div class="wizard-container" id="wizard">
+
+    <!-- STEPPER -->
+    <div class="stepper" id="stepper">
+      <div class="stepper-step" id="stepper-step-1" data-step="1">
+        <div class="stepper-item">
+          <div class="stepper-circle"><span>1</span></div>
+          <div class="stepper-label">Connect</div>
+        </div>
+      </div>
+      <div class="stepper-connector" id="stepper-connector-1"></div>
+      <div class="stepper-step" id="stepper-step-2" data-step="2">
+        <div class="stepper-item">
+          <div class="stepper-circle"><span>2</span></div>
+          <div class="stepper-label">Configure</div>
+        </div>
+      </div>
+      <div class="stepper-connector" id="stepper-connector-2"></div>
+      <div class="stepper-step" id="stepper-step-3" data-step="3">
+        <div class="stepper-item">
+          <div class="stepper-circle"><span>3</span></div>
+          <div class="stepper-label">Preview &amp; Download</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 PANEL -->
+    <div class="step-panel" id="step-1-panel">
+      <div class="step-panel-header">
+        <h2 class="step-panel-title">Connect to Asana</h2>
+        <p class="step-panel-desc">Enter your Personal Access Token and the Project GID from the Asana project URL.</p>
+      </div>
+      <div class="step-panel-body">
+        <div class="field-group">
+          <label for="s1-token">Personal Access Token</label>
+          <input type="password" id="s1-token" placeholder="0/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" />
+          <div class="helper-text">Found in Asana → My Profile → Apps → Personal Access Tokens. Never saved or transmitted beyond this page.</div>
+        </div>
+        <div class="field-group">
+          <label for="s1-gid">Project GID</label>
+          <input type="text" id="s1-gid" placeholder="1234567890123456" />
+          <div class="helper-text">The numeric ID in your Asana project URL: app.asana.com/0/{gid}/...</div>
+        </div>
+        <div id="s1-error" class="error-message hidden"></div>
+        <div id="s1-loading" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <div class="loading-text" id="s1-loading-text">Verifying connection...</div>
+        </div>
+        <div id="s1-project-confirm" class="success-banner hidden"></div>
+        <div class="step-actions">
+          <button class="btn-primary" id="s1-submit">Connect to Project →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 PANEL -->
+    <div class="step-panel hidden" id="step-2-panel">
+      <div class="step-panel-header">
+        <div class="step-summary-bar hidden" id="s1-summary-bar">
+          <span class="summary-item" id="s1-summary-bar-text"></span>
+          <button class="summary-edit" id="s1-summary-edit">Edit</button>
+        </div>
+        <h2 class="step-panel-title">Configure Fields &amp; Display</h2>
+      </div>
+      <div id="s2-loading" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div class="loading-text" id="s2-loading-text">Fetching tasks...</div>
+      </div>
+      <div id="s2-warning" class="warning-notice hidden"></div>
+      <div id="s2-info-notice" class="info-notice hidden"></div>
+      <div class="step-panel-body" id="s2-body">
+
+        <!-- 2a: Field mapping -->
+        <div class="step-section">
+          <div class="step-section-title">Custom Field Mapping</div>
+          <div class="field-group">
+            <label for="s2-field-status">Client Status maps to</label>
+            <select id="s2-field-status"><option value="">(none)</option></select>
+            <div class="helper-text">The Asana custom field whose value becomes the client-facing status badge.</div>
+          </div>
+          <div class="field-group">
+            <label for="s2-field-note">Client Note maps to</label>
+            <select id="s2-field-note"><option value="">(none)</option></select>
+            <div class="helper-text">The Asana custom field shown as a sub-line note under each task title.</div>
+          </div>
+        </div>
+
+        <!-- 2b: Filters -->
+        <div class="step-section">
+          <div class="step-section-title">Filters</div>
+          <div class="field-group">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="s2-filter-completed" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Include completed tasks</span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="s2-filter-milestones" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Milestones only — hide regular tasks</span>
+            </label>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="s2-filter-field-name">Filter by custom field (optional)</label>
+              <input type="text" id="s2-filter-field-name" placeholder="e.g. Client visible" />
+            </div>
+            <div class="field-group">
+              <label for="s2-filter-field-value">equals</label>
+              <input type="text" id="s2-filter-field-value" placeholder="Yes" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2c: Project-level fields -->
+        <div class="step-section">
+          <div class="step-section-title">Project Details</div>
+          <div class="field-group">
+            <label for="s2-contact">Primary Contact / Account Manager</label>
+            <input type="text" id="s2-contact" placeholder="e.g. Sarah Mitchell" />
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="s2-status-override">Project Status</label>
+              <select id="s2-status-override">
+                <option value="On track">On track</option>
+                <option value="At risk">At risk</option>
+                <option value="Off track">Off track</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="s2-last-updated">Last Updated</label>
+              <input type="date" id="s2-last-updated" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2d: Display options -->
+        <div class="step-section">
+          <div class="step-section-title">Display Options</div>
+          <div class="field-group">
+            <label>Branding</label>
+            <div class="radio-group">
+              <label class="radio-card">
+                <input type="radio" name="s2-brand" id="s2-brand-gravity" value="gravity" checked />
+                <div class="radio-card-inner">
+                  <div class="radio-card-swatch-row">
+                    <div class="color-swatch" style="background:#111111;"></div>
+                    <span class="radio-card-label">Gravity Global</span>
+                  </div>
+                  <div class="radio-card-desc">Black header, lime green accent, Poppins font</div>
+                </div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="s2-brand" id="s2-brand-neutral" value="neutral" />
+                <div class="radio-card-inner">
+                  <div class="radio-card-swatch-row">
+                    <div class="color-swatch" style="background:#374151;"></div>
+                    <span class="radio-card-label">Neutral</span>
+                  </div>
+                  <div class="radio-card-desc">Clean grey, unbranded, system font</div>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="s2-toggle-contact" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Show primary contact</span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="s2-toggle-notes" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Show client notes</span>
+            </label>
+          </div>
+          <div class="field-group">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="s2-toggle-launch" checked />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span class="toggle-label">Show launch date column</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-back" id="s2-back">Back</button>
+          <button class="btn-primary" id="s2-submit">Preview →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 PANEL -->
+    <div class="step-panel hidden" id="step-3-panel">
+      <div class="step-panel-header">
+        <div class="step-summary-bar hidden" id="s2-summary-bar">
+          <span class="summary-item" id="s2-summary-bar-text"></span>
+          <button class="summary-edit" id="s2-summary-edit">Edit</button>
+        </div>
+        <h2 class="step-panel-title">Preview &amp; Download</h2>
+        <p class="step-panel-desc">Verify the data looks correct before downloading the client view.</p>
+      </div>
+      <div class="step-panel-body">
+        <div id="s3-preview"></div>
+        <div class="step-actions">
+          <button class="btn-back" id="s3-back">Back</button>
+          <button class="btn-primary" id="s3-download">&#x2B07; Download client-view.html</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /wizard-container -->
+
+  <script>
+    const FALLBACK_INDEX_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project View</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #f5f7fa;
+      --color-surface: #ffffff;
+      --color-surface-alt: #f0f2f5;
+      --color-text: #111111;
+      --color-text-muted: #6b7280;
+      --color-border: #e5e7eb;
+      --color-accent: #b7e39b;
+      --color-header-bg: #111111;
+      --color-header-text: #f5f7fa;
+      --color-milestone-bg: #f7fdf4;
+      --color-milestone-border: #b7e39b;
+      --font-family: system-ui, -apple-system, sans-serif;
+      --radius: 8px;
+      --radius-sm: 4px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-family);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--color-header-bg);
+      color: var(--color-header-text);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-wordmark {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--color-header-text);
+    }
+
+    .header-wordmark span.accent {
+      color: var(--color-accent);
+    }
+
+    .header-project-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.2px;
+    }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 32px 24px 48px;
+    }
+
+    /* PROJECT CARD */
+    .project-card {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+      border-top: 3px solid var(--color-accent);
+    }
+
+    .project-card-main {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .project-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+      color: var(--color-text);
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .project-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .project-meta-item strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .project-status-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .project-status-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--color-text-muted);
+    }
+
+    /* STATUS BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .badge-complete    { background: #22c55e; color: #fff; }
+    .badge-inprogress  { background: #3b82f6; color: #fff; }
+    .badge-upcoming    { background: #9ca3af; color: #fff; }
+    .badge-atrisk      { background: #f59e0b; color: #fff; }
+    .badge-blocked     { background: #ef4444; color: #fff; }
+    .badge-ontrack     { background: #22c55e; color: #fff; }
+
+    /* SECTIONS */
+    .sections { display: flex; flex-direction: column; gap: 20px; }
+
+    .section-wrapper {
+      background: var(--color-surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 16px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+      transition: background 0.15s;
+      gap: 12px;
+    }
+
+    .section-header:hover {
+      background: var(--color-surface-alt);
+    }
+
+    .section-header:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+
+    .section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .section-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.2px;
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      background: var(--color-surface-alt);
+      border-radius: 20px;
+      padding: 1px 8px;
+    }
+
+    .chevron {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--color-text-muted);
+      transition: transform 0.22s ease;
+    }
+
+    .section-wrapper[data-expanded="false"] .chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* COLUMN HEADERS */
+    .column-headers {
+      display: grid;
+      grid-template-columns: 1fr 140px 140px 140px;
+      padding: 8px 20px;
+      background: var(--color-surface-alt);
+      border-bottom: 1px solid var(--color-border);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--color-text-muted);
+    }
+
+    .col-right { text-align: right; }
+
+    /* ITEM LIST */
+    .item-list {
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.22s ease;
+    }
+
+    .section-wrapper[data-expanded="false"] .item-list {
+      max-height: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .section-wrapper[data-expanded="true"] .item-list {
+      opacity: 1;
+    }
+
+    /* TASK ROW */
+    .task-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 140px 140px;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--color-border);
+      align-items: start;
+      transition: background 0.12s;
+      gap: 8px;
+    }
+
+    .task-row:last-child { border-bottom: none; }
+
+    .task-row:hover { background: var(--color-surface-alt); }
+
+    .task-row.is-milestone {
+      background: var(--color-milestone-bg);
+      border-left: 3px solid var(--color-milestone-border);
+      padding-left: 17px;
+    }
+
+    .task-row.is-milestone:hover {
+      background: #eef9e9;
+    }
+
+    .task-title-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .task-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .milestone-icon {
+      color: #4ade80;
+      font-size: 13px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .task-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text);
+      line-height: 1.4;
+    }
+
+    .task-row.is-milestone .task-title {
+      font-weight: 700;
+    }
+
+    .task-note {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+      padding-left: 20px;
+    }
+
+    .task-date {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      text-align: right;
+      padding-top: 1px;
+    }
+
+    .task-date.has-date { color: var(--color-text); }
+
+    .task-status-cell {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 1px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--color-header-bg);
+      color: rgba(255,255,255,0.5);
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 12px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-powered {
+      color: var(--color-accent);
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    /* NEUTRAL BRAND OVERRIDES */
+    body.brand-neutral {
+      --color-header-bg: #374151;
+      --color-header-text: #f9fafb;
+      --color-accent: #6366f1;
+      --color-milestone-bg: #f5f3ff;
+      --color-milestone-border: #a5b4fc;
+      --font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body.brand-neutral .header-wordmark span.accent {
+      color: #a5b4fc;
+    }
+
+    body.brand-neutral .project-card {
+      border-top-color: #6366f1;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      main { padding: 20px 16px 40px; }
+
+      .header-inner { padding: 0 16px; }
+
+      .project-card {
+        padding: 18px 18px;
+        flex-direction: column;
+      }
+
+      .project-status-wrap {
+        align-items: flex-start;
+      }
+
+      .column-headers { display: none; }
+
+      .task-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px 16px;
+      }
+
+      .task-row.is-milestone {
+        padding-left: 13px;
+      }
+
+      .task-date, .task-status-cell {
+        text-align: left;
+        justify-content: flex-start;
+      }
+
+      .task-date::before {
+        color: var(--color-text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-right: 6px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    /* PRINT */
+    @media print {
+      header { position: static; box-shadow: none; }
+
+      .section-header { cursor: default; pointer-events: none; }
+
+      .chevron { display: none; }
+
+      .item-list {
+        max-height: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+
+      .section-wrapper[data-expanded="false"] .item-list {
+        max-height: none !important;
+        opacity: 1 !important;
+      }
+
+      body { font-size: 12px; }
+
+      .task-row:hover { background: transparent; }
+
+      footer { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const CONFIG = {
+      brand: 'gravity',
+      showContact: true,
+      showNotes: true,
+      showLaunchDate: true,
+    };
+
+    const PROJECT_DATA = {
+      "project": {
+        "name": "Brand Refresh 2026",
+        "status": "On track",
+        "primary_contact": "Sarah Mitchell",
+        "last_updated": "2026-06-01"
+      },
+      "sections": [
+        {
+          "name": "Discovery & Strategy",
+          "items": [
+            { "title": "Project kickoff", "type": "milestone", "due_date": "2026-05-10", "launch_date": "", "client_status": "Complete", "client_note": "Kickoff call held, scope agreed and signed off" },
+            { "title": "Stakeholder interviews", "type": "task", "due_date": "2026-05-20", "launch_date": "", "client_status": "Complete", "client_note": "" },
+            { "title": "Competitive audit", "type": "task", "due_date": "2026-05-28", "launch_date": "", "client_status": "Complete", "client_note": "" },
+            { "title": "Strategy presentation", "type": "milestone", "due_date": "2026-06-04", "launch_date": "", "client_status": "In progress", "client_note": "Deck in final review, presentation scheduled for 4 Jun" }
+          ]
+        },
+        {
+          "name": "Creative Development",
+          "items": [
+            { "title": "Mood board & visual direction", "type": "task", "due_date": "2026-06-12", "launch_date": "", "client_status": "In progress", "client_note": "" },
+            { "title": "Logo concepts (3 directions)", "type": "milestone", "due_date": "2026-06-20", "launch_date": "", "client_status": "Upcoming", "client_note": "Three distinct concepts will be presented" },
+            { "title": "Brand guidelines draft", "type": "task", "due_date": "2026-07-04", "launch_date": "", "client_status": "Upcoming", "client_note": "" },
+            { "title": "Copywriting — brand voice & tone", "type": "task", "due_date": "2026-06-25", "launch_date": "", "client_status": "At risk", "client_note": "Awaiting approved messaging brief from client — needed by 10 Jun to stay on schedule" }
+          ]
+        },
+        {
+          "name": "Production & Launch",
+          "items": [
+            { "title": "Website redesign", "type": "task", "due_date": "2026-07-18", "launch_date": "2026-08-01", "client_status": "Upcoming", "client_note": "" },
+            { "title": "Social asset templates", "type": "task", "due_date": "2026-07-25", "launch_date": "", "client_status": "Upcoming", "client_note": "" },
+            { "title": "Brand launch", "type": "milestone", "due_date": "2026-08-01", "launch_date": "2026-08-01", "client_status": "Blocked", "client_note": "Contingent on legal clearance of new logo — legal review not yet started" },
+            { "title": "Post-launch review", "type": "task", "due_date": "", "launch_date": "", "client_status": "Upcoming", "client_note": "" }
+          ]
+        }
+      ]
+    };
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    function statusToBadgeClass(status) {
+      switch (status) {
+        case 'Complete':    return 'badge-complete';
+        case 'In progress': return 'badge-inprogress';
+        case 'Upcoming':    return 'badge-upcoming';
+        case 'At risk':     return 'badge-atrisk';
+        case 'Blocked':     return 'badge-blocked';
+        case 'On track':    return 'badge-ontrack';
+        default:            return 'badge-upcoming';
+      }
+    }
+
+    function sortItems(items) {
+      return [...items].sort((a, b) => {
+        if (!a.due_date && !b.due_date) return 0;
+        if (!a.due_date) return 1;
+        if (!b.due_date) return -1;
+        return new Date(a.due_date) - new Date(b.due_date);
+      });
+    }
+
+    function applyBrand() {
+      const body = document.body;
+      if (CONFIG.brand === 'gravity') {
+        body.classList.add('brand-gravity');
+        body.classList.remove('brand-neutral');
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap';
+        document.head.appendChild(link);
+        document.documentElement.style.setProperty('--font-family', "'Poppins', system-ui, sans-serif");
+        document.documentElement.style.setProperty('--color-accent', '#b7e39b');
+        document.documentElement.style.setProperty('--color-header-bg', '#111111');
+        document.documentElement.style.setProperty('--color-header-text', '#f5f7fa');
+        document.documentElement.style.setProperty('--color-milestone-bg', '#f7fdf4');
+        document.documentElement.style.setProperty('--color-milestone-border', '#b7e39b');
+      } else {
+        body.classList.add('brand-neutral');
+        body.classList.remove('brand-gravity');
+      }
+    }
+
+    function render() {
+      applyBrand();
+
+      const project = PROJECT_DATA.project;
+
+      // Build header
+      const header = document.createElement('header');
+      const headerInner = document.createElement('div');
+      headerInner.className = 'header-inner';
+
+      const wordmark = document.createElement('div');
+      wordmark.className = 'header-wordmark';
+      if (CONFIG.brand === 'gravity') {
+        wordmark.innerHTML = 'Gravity <span class="accent">Global</span>';
+      } else {
+        wordmark.textContent = project.name;
+      }
+
+      const projLabel = document.createElement('div');
+      projLabel.className = 'header-project-name';
+      if (CONFIG.brand === 'gravity') {
+        projLabel.textContent = project.name;
+      }
+
+      headerInner.appendChild(wordmark);
+      headerInner.appendChild(projLabel);
+      header.appendChild(headerInner);
+      document.body.insertBefore(header, document.body.firstChild);
+
+      // Build main
+      const main = document.createElement('main');
+
+      // Project card
+      const card = document.createElement('div');
+      card.className = 'project-card';
+
+      const cardMain = document.createElement('div');
+      cardMain.className = 'project-card-main';
+
+      const projName = document.createElement('div');
+      projName.className = 'project-name';
+      projName.textContent = project.name;
+      cardMain.appendChild(projName);
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'project-meta';
+
+      if (CONFIG.showContact && project.primary_contact) {
+        const contactItem = document.createElement('div');
+        contactItem.className = 'project-meta-item';
+        contactItem.innerHTML = '<strong>Contact:</strong> ' + project.primary_contact;
+        metaRow.appendChild(contactItem);
+      }
+
+      const updatedItem = document.createElement('div');
+      updatedItem.className = 'project-meta-item';
+      updatedItem.innerHTML = '<strong>Last updated:</strong> ' + formatDate(project.last_updated);
+      metaRow.appendChild(updatedItem);
+
+      cardMain.appendChild(metaRow);
+      card.appendChild(cardMain);
+
+      const statusWrap = document.createElement('div');
+      statusWrap.className = 'project-status-wrap';
+      const statusLabel = document.createElement('div');
+      statusLabel.className = 'project-status-label';
+      statusLabel.textContent = 'Project Status';
+      const statusBadge = document.createElement('span');
+      statusBadge.className = 'badge ' + statusToBadgeClass(project.status);
+      statusBadge.textContent = project.status;
+      statusWrap.appendChild(statusLabel);
+      statusWrap.appendChild(statusBadge);
+      card.appendChild(statusWrap);
+
+      main.appendChild(card);
+
+      // Sections
+      const sectionsDiv = document.createElement('div');
+      sectionsDiv.className = 'sections';
+
+      PROJECT_DATA.sections.forEach(section => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'section-wrapper';
+        wrapper.setAttribute('data-expanded', 'true');
+
+        const sortedItems = sortItems(section.items);
+
+        // Section toggle button
+        const sectionBtn = document.createElement('button');
+        sectionBtn.className = 'section-header';
+        sectionBtn.setAttribute('aria-expanded', 'true');
+        sectionBtn.setAttribute('aria-controls', 'section-list-' + section.name.replace(/\\s+/g, '-'));
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'section-title-wrap';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'section-name';
+        nameEl.textContent = section.name;
+
+        const countEl = document.createElement('span');
+        countEl.className = 'section-count';
+        countEl.textContent = sortedItems.length + ' items';
+
+        titleWrap.appendChild(nameEl);
+        titleWrap.appendChild(countEl);
+
+        const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chevron.setAttribute('class', 'chevron');
+        chevron.setAttribute('viewBox', '0 0 20 20');
+        chevron.setAttribute('fill', 'currentColor');
+        chevron.setAttribute('aria-hidden', 'true');
+        const chevPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        chevPath.setAttribute('fill-rule', 'evenodd');
+        chevPath.setAttribute('d', 'M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z');
+        chevPath.setAttribute('clip-rule', 'evenodd');
+        chevron.appendChild(chevPath);
+
+        sectionBtn.appendChild(titleWrap);
+        sectionBtn.appendChild(chevron);
+        wrapper.appendChild(sectionBtn);
+
+        // Column headers — grid adjusts based on showLaunchDate
+        const colHeaders = document.createElement('div');
+        colHeaders.className = 'column-headers';
+        colHeaders.style.gridTemplateColumns = CONFIG.showLaunchDate ? '1fr 140px 140px 140px' : '1fr 140px 140px';
+        const colTask = document.createElement('div');
+        colTask.textContent = 'Task / Milestone';
+        const colDue = document.createElement('div');
+        colDue.className = 'col-right';
+        colDue.textContent = 'Due Date';
+        colHeaders.appendChild(colTask);
+        colHeaders.appendChild(colDue);
+        if (CONFIG.showLaunchDate) {
+          const colLaunch = document.createElement('div');
+          colLaunch.className = 'col-right';
+          colLaunch.textContent = 'Launch Date';
+          colHeaders.appendChild(colLaunch);
+        }
+        const colStatus = document.createElement('div');
+        colStatus.className = 'col-right';
+        colStatus.textContent = 'Status';
+        colHeaders.appendChild(colStatus);
+        wrapper.appendChild(colHeaders);
+
+        // Item list
+        const itemList = document.createElement('div');
+        itemList.className = 'item-list';
+        itemList.id = 'section-list-' + section.name.replace(/\\s+/g, '-');
+
+        const setListHeight = () => {
+          if (wrapper.getAttribute('data-expanded') === 'true') {
+            itemList.style.maxHeight = itemList.scrollHeight + 'px';
+          } else {
+            itemList.style.maxHeight = '0px';
+          }
+        };
+
+        sortedItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'task-row' + (item.type === 'milestone' ? ' is-milestone' : '');
+          row.style.gridTemplateColumns = CONFIG.showLaunchDate ? '1fr 140px 140px 140px' : '1fr 140px 140px';
+
+          // Title cell
+          const titleCell = document.createElement('div');
+          titleCell.className = 'task-title-cell';
+
+          const titleWrapEl = document.createElement('div');
+          titleWrapEl.className = 'task-title-wrap';
+
+          if (item.type === 'milestone') {
+            const icon = document.createElement('span');
+            icon.className = 'milestone-icon';
+            icon.textContent = '◆';
+            icon.setAttribute('aria-label', 'Milestone');
+            titleWrapEl.appendChild(icon);
+          }
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'task-title';
+          titleEl.textContent = item.title;
+          titleWrapEl.appendChild(titleEl);
+          titleCell.appendChild(titleWrapEl);
+
+          if (CONFIG.showNotes && item.client_note) {
+            const noteEl = document.createElement('div');
+            noteEl.className = 'task-note';
+            noteEl.textContent = item.client_note;
+            titleCell.appendChild(noteEl);
+          }
+
+          row.appendChild(titleCell);
+
+          // Due date
+          const dueCell = document.createElement('div');
+          dueCell.className = 'task-date' + (item.due_date ? ' has-date' : '');
+          dueCell.textContent = item.due_date ? formatDate(item.due_date) : '—';
+          row.appendChild(dueCell);
+
+          // Launch date
+          if (CONFIG.showLaunchDate) {
+            const launchCell = document.createElement('div');
+            launchCell.className = 'task-date' + (item.launch_date ? ' has-date' : '');
+            launchCell.textContent = item.launch_date ? formatDate(item.launch_date) : '—';
+            row.appendChild(launchCell);
+          }
+
+          // Status
+          const statusCell = document.createElement('div');
+          statusCell.className = 'task-status-cell';
+          const badge = document.createElement('span');
+          badge.className = 'badge ' + statusToBadgeClass(item.client_status);
+          badge.textContent = item.client_status;
+          statusCell.appendChild(badge);
+          row.appendChild(statusCell);
+
+          itemList.appendChild(row);
+        });
+
+        wrapper.appendChild(itemList);
+
+        // Collapse/expand logic
+        sectionBtn.addEventListener('click', () => {
+          const expanded = wrapper.getAttribute('data-expanded') === 'true';
+          const newVal = expanded ? 'false' : 'true';
+          wrapper.setAttribute('data-expanded', newVal);
+          sectionBtn.setAttribute('aria-expanded', newVal);
+          setListHeight();
+        });
+
+        // Set initial height after appending to DOM
+        requestAnimationFrame(() => {
+          itemList.style.maxHeight = itemList.scrollHeight + 'px';
+        });
+
+        sectionsDiv.appendChild(wrapper);
+      });
+
+      main.appendChild(sectionsDiv);
+      document.body.appendChild(main);
+
+      // Footer
+      const footer = document.createElement('footer');
+      const footerInner = document.createElement('div');
+      footerInner.className = 'footer-inner';
+
+      const updatedText = document.createElement('span');
+      updatedText.textContent = 'Last updated: ' + formatDate(project.last_updated);
+      footerInner.appendChild(updatedText);
+
+      if (CONFIG.brand === 'gravity') {
+        const powered = document.createElement('span');
+        powered.className = 'footer-powered';
+        powered.textContent = 'Powered by Gravity Global';
+        footerInner.appendChild(powered);
+      }
+
+      footer.appendChild(footerInner);
+      document.body.appendChild(footer);
+    }
+
+    render();
+  <\/script>
+</body>
+</html>`;
+
+    // ─── STEP 1 ──────────────────────────────────────────────────────────────
+
+    const STEP1 = {
+      init() {
+        const submitBtn = document.getElementById('s1-submit');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => STEP1.submit());
+        }
+        const tokenInput = document.getElementById('s1-token');
+        const gidInput = document.getElementById('s1-gid');
+        [tokenInput, gidInput].forEach(input => {
+          if (input) {
+            input.addEventListener('keydown', e => {
+              if (e.key === 'Enter') STEP1.submit();
+            });
+          }
+        });
+      },
+
+      async submit() {
+        const tokenInput = document.getElementById('s1-token');
+        const gidInput = document.getElementById('s1-gid');
+        const errorDiv = document.getElementById('s1-error');
+        const loadingDiv = document.getElementById('s1-loading');
+        const loadingText = document.getElementById('s1-loading-text');
+        const submitBtn = document.getElementById('s1-submit');
+        const confirmDiv = document.getElementById('s1-project-confirm');
+
+        const showError = msg => {
+          errorDiv.textContent = msg;
+          errorDiv.classList.remove('hidden');
+          loadingDiv.classList.add('hidden');
+          submitBtn.disabled = false;
+        };
+
+        errorDiv.classList.add('hidden');
+        errorDiv.textContent = '';
+        if (confirmDiv) confirmDiv.classList.add('hidden');
+
+        const token = (tokenInput?.value || '').trim();
+        const gid = (gidInput?.value || '').trim();
+
+        if (!token && !gid) { showError('Token and Project GID are required.'); return; }
+        if (!token) { showError('Token is required.'); return; }
+        if (!gid) { showError('Project GID is required.'); return; }
+
+        loadingDiv.classList.remove('hidden');
+        if (loadingText) loadingText.textContent = 'Verifying connection...';
+        submitBtn.disabled = true;
+
+        let resp;
+        try {
+          resp = await fetch(
+            `https://app.asana.com/api/1.0/projects/${encodeURIComponent(gid)}?opt_fields=name,current_status_update,current_status_update.status_type`,
+            { headers: { Authorization: 'Bearer ' + token } }
+          );
+        } catch {
+          showError('Connection failed. Check your network and try again.');
+          return;
+        }
+
+        if (resp.status === 401) { showError('Invalid token or no access to this project.'); return; }
+        if (resp.status === 404) { showError('Project GID not found. Check the URL and try again.'); return; }
+        if (!resp.ok) { showError(`Connection failed (${resp.status}). Check your network and try again.`); return; }
+
+        let json;
+        try {
+          json = await resp.json();
+        } catch {
+          showError('Unexpected response from Asana. Try again.');
+          return;
+        }
+
+        const data = json.data || {};
+        const statusTypeRaw = data.current_status_update?.status_type ?? null;
+        const statusMap = { on_track: 'On track', at_risk: 'At risk', off_track: 'Off track', on_hold: 'At risk' };
+        const status = statusMap[statusTypeRaw] ?? 'On track';
+
+        window.STATE.token = token;
+        window.STATE.projectGid = gid;
+        window.STATE.projectMeta = { name: data.name || '', statusType: statusTypeRaw, status };
+
+        loadingDiv.classList.add('hidden');
+        submitBtn.disabled = false;
+
+        if (confirmDiv) {
+          confirmDiv.textContent = `Connected: ${data.name || gid}`;
+          confirmDiv.classList.remove('hidden');
+        }
+
+        window.WIZARD.goToStep(2);
+      },
+
+      summary() {
+        const meta = window.STATE?.projectMeta;
+        const name = meta?.name || window.STATE?.projectGid || 'Unknown project';
+        return `Project: ${name}`;
+      },
+    };
+
+    // ─── STEP 2 ──────────────────────────────────────────────────────────────
+
+    const STEP2 = {
+      async init() {
+        const loading = document.getElementById('s2-loading');
+        const loadingText = document.getElementById('s2-loading-text');
+        const warning = document.getElementById('s2-warning');
+        const infoNotice = document.getElementById('s2-info-notice');
+
+        loading.classList.remove('hidden');
+        if (loadingText) loadingText.textContent = 'Fetching tasks... 0 fetched';
+        warning.classList.add('hidden');
+        infoNotice.classList.add('hidden');
+
+        const allTasks = [];
+        let offset = null;
+        let fetchError = false;
+
+        try {
+          do {
+            let url = `https://app.asana.com/api/1.0/tasks?project=${encodeURIComponent(STATE.projectGid)}&opt_fields=name,due_on,resource_subtype,completed,memberships.section.name,custom_fields.name,custom_fields.display_value,custom_fields.type&limit=100`;
+            if (offset) url += `&offset=${encodeURIComponent(offset)}`;
+
+            let resp;
+            try {
+              resp = await fetch(url, {
+                headers: { Authorization: `Bearer ${STATE.token}`, Accept: 'application/json' },
+              });
+            } catch {
+              fetchError = true;
+              break;
+            }
+
+            if (!resp.ok) { fetchError = true; break; }
+
+            const json = await resp.json();
+            const tasks = json.data || [];
+            allTasks.push(...tasks);
+            if (loadingText) loadingText.textContent = `Fetching tasks... ${allTasks.length} fetched`;
+
+            offset = json.next_page ? json.next_page.offset : null;
+          } while (offset);
+        } catch {
+          fetchError = true;
+        }
+
+        loading.classList.add('hidden');
+
+        if (fetchError) {
+          warning.classList.remove('hidden');
+          warning.textContent = 'Failed to load all tasks — only partial data available. Proceed with caution or retry.';
+        }
+
+        STATE.rawTasks = allTasks;
+
+        // Extract unique custom field names and section order
+        const fieldNameSet = new Set();
+        const sectionOrderSeen = new Set();
+        const sectionOrder = [];
+
+        for (const task of allTasks) {
+          if (Array.isArray(task.custom_fields)) {
+            for (const cf of task.custom_fields) {
+              if (cf && cf.name) fieldNameSet.add(cf.name);
+            }
+          }
+          if (Array.isArray(task.memberships)) {
+            const membership = task.memberships[0];
+            if (membership?.section?.name) {
+              const sName = membership.section.name;
+              if (!sectionOrderSeen.has(sName)) {
+                sectionOrderSeen.add(sName);
+                sectionOrder.push(sName);
+              }
+            }
+          }
+        }
+
+        STATE.customFieldNames = Array.from(fieldNameSet).sort((a, b) => a.localeCompare(b));
+        STATE.sectionOrder = sectionOrder;
+
+        if (allTasks.length === 0 && !fetchError) {
+          warning.classList.remove('hidden');
+          warning.textContent = 'No tasks found in this project. Check filters or project GID.';
+        }
+
+        if (STATE.customFieldNames.length === 0) {
+          infoNotice.classList.remove('hidden');
+          infoNotice.textContent = 'No custom fields detected — client status and notes will be empty. You can still proceed.';
+        }
+
+        // Populate dropdowns
+        const dropdownOptions = ['(none)', ...STATE.customFieldNames];
+        const fieldStatus = document.getElementById('s2-field-status');
+        const fieldNote = document.getElementById('s2-field-note');
+
+        [fieldStatus, fieldNote].forEach(sel => {
+          if (!sel) return;
+          sel.innerHTML = '';
+          for (const name of dropdownOptions) {
+            const opt = document.createElement('option');
+            opt.value = name === '(none)' ? '' : name;
+            opt.textContent = name;
+            sel.appendChild(opt);
+          }
+        });
+
+        // Restore saved mapping
+        if (STATE.mapping) {
+          if (fieldStatus && STATE.mapping.statusField !== undefined) fieldStatus.value = STATE.mapping.statusField;
+          if (fieldNote && STATE.mapping.noteField !== undefined) fieldNote.value = STATE.mapping.noteField;
+        }
+
+        // 2b filters
+        const filterCompleted = document.getElementById('s2-filter-completed');
+        const filterMilestones = document.getElementById('s2-filter-milestones');
+        const filterFieldName = document.getElementById('s2-filter-field-name');
+        const filterFieldValue = document.getElementById('s2-filter-field-value');
+
+        if (STATE.filters) {
+          if (filterCompleted) filterCompleted.checked = !!STATE.filters.includeCompleted;
+          if (filterMilestones) filterMilestones.checked = !!STATE.filters.milestonesOnly;
+          if (filterFieldName) filterFieldName.value = STATE.filters.filterField || '';
+          if (filterFieldValue) filterFieldValue.value = STATE.filters.filterValue || '';
+        } else {
+          if (filterCompleted) filterCompleted.checked = false;
+          if (filterMilestones) filterMilestones.checked = false;
+          if (filterFieldName) filterFieldName.value = '';
+          if (filterFieldValue) filterFieldValue.value = '';
+        }
+
+        // 2c project-level fields
+        const contactEl = document.getElementById('s2-contact');
+        const statusOverride = document.getElementById('s2-status-override');
+        const lastUpdated = document.getElementById('s2-last-updated');
+
+        if (contactEl) contactEl.value = STATE.projectLevel?.contact || '';
+
+        if (statusOverride) {
+          let defaultStatus = 'On track';
+          if (STATE.projectMeta?.statusType) {
+            const raw = STATE.projectMeta.statusType.toLowerCase();
+            if (raw.includes('risk')) defaultStatus = 'At risk';
+            else if (raw.includes('off') || raw.includes('red')) defaultStatus = 'Off track';
+          }
+          statusOverride.value = STATE.projectLevel?.statusOverride || defaultStatus;
+        }
+
+        if (lastUpdated) {
+          if (STATE.projectLevel?.lastUpdated) {
+            lastUpdated.value = STATE.projectLevel.lastUpdated;
+          } else {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            lastUpdated.value = `${yyyy}-${mm}-${dd}`;
+          }
+        }
+
+        // 2d brand radios
+        const brandGravity = document.getElementById('s2-brand-gravity');
+        const brandNeutral = document.getElementById('s2-brand-neutral');
+        const savedBrand = STATE.display?.brand || 'gravity';
+        if (savedBrand === 'neutral') {
+          if (brandNeutral) brandNeutral.checked = true;
+        } else {
+          if (brandGravity) brandGravity.checked = true;
+        }
+
+        // 2d toggles
+        const toggleContact = document.getElementById('s2-toggle-contact');
+        const toggleNotes = document.getElementById('s2-toggle-notes');
+        const toggleLaunch = document.getElementById('s2-toggle-launch');
+        const savedDisplay = STATE.display || {};
+        if (toggleContact) toggleContact.checked = savedDisplay.showContact !== false;
+        if (toggleNotes) toggleNotes.checked = savedDisplay.showNotes !== false;
+        if (toggleLaunch) toggleLaunch.checked = savedDisplay.showLaunch !== false;
+      },
+
+      submit() {
+        const warning = document.getElementById('s2-warning');
+
+        // 2a mapping — save as statusField/noteField
+        const fieldStatus = document.getElementById('s2-field-status');
+        const fieldNote = document.getElementById('s2-field-note');
+        STATE.mapping = {
+          statusField: fieldStatus ? fieldStatus.value : '',
+          noteField: fieldNote ? fieldNote.value : '',
+        };
+
+        // 2b filters — save with keys matching STATE init and buildProjectData
+        const filterCompleted = document.getElementById('s2-filter-completed');
+        const filterMilestones = document.getElementById('s2-filter-milestones');
+        const filterFieldName = document.getElementById('s2-filter-field-name');
+        const filterFieldValue = document.getElementById('s2-filter-field-value');
+        STATE.filters = {
+          includeCompleted: filterCompleted ? filterCompleted.checked : false,
+          milestonesOnly: filterMilestones ? filterMilestones.checked : false,
+          filterField: filterFieldName ? filterFieldName.value.trim() : '',
+          filterValue: filterFieldValue ? filterFieldValue.value.trim() : '',
+        };
+
+        // 2c project-level
+        const contactEl = document.getElementById('s2-contact');
+        const statusOverride = document.getElementById('s2-status-override');
+        const lastUpdated = document.getElementById('s2-last-updated');
+
+        const lastUpdatedVal = lastUpdated ? lastUpdated.value.trim() : '';
+        if (!lastUpdatedVal) {
+          if (warning) {
+            warning.classList.remove('hidden');
+            warning.textContent = 'Last updated date is required. Please set a date before continuing.';
+          }
+          if (lastUpdated) lastUpdated.focus();
+          return;
+        }
+
+        STATE.projectLevel = {
+          contact: contactEl ? contactEl.value.trim() : '',
+          statusOverride: statusOverride ? statusOverride.value : 'On track',
+          lastUpdated: lastUpdatedVal,
+        };
+
+        // 2d display — save showLaunch (consistent key)
+        const brandGravity = document.getElementById('s2-brand-gravity');
+        const toggleContact = document.getElementById('s2-toggle-contact');
+        const toggleNotes = document.getElementById('s2-toggle-notes');
+        const toggleLaunch = document.getElementById('s2-toggle-launch');
+        STATE.display = {
+          brand: brandGravity && brandGravity.checked ? 'gravity' : 'neutral',
+          showContact: toggleContact ? toggleContact.checked : true,
+          showNotes: toggleNotes ? toggleNotes.checked : true,
+          showLaunch: toggleLaunch ? toggleLaunch.checked : true,
+        };
+
+        window.WIZARD.goToStep(3);
+      },
+
+      summary() {
+        if (!STATE.mapping || !STATE.rawTasks) return 'Configuration complete';
+        const taskCount = STATE.rawTasks.length;
+        const statusField = STATE.mapping.statusField || '(none)';
+        const brand = STATE.display?.brand || 'gravity';
+        return `${taskCount} task${taskCount !== 1 ? 's' : ''} loaded · Status field: ${statusField} · Brand: ${brand}`;
+      },
+    };
+
+    // ─── Data Transformation ─────────────────────────────────────────────────
+
+    function buildProjectData(state) {
+      const { rawTasks, filters, mapping, sectionOrder, projectLevel, projectMeta } = state;
+
+      let tasks = rawTasks.slice();
+
+      // filters use includeCompleted / milestonesOnly / filterField / filterValue
+      if (!filters.includeCompleted) {
+        tasks = tasks.filter(t => !t.completed);
+      }
+
+      if (filters.milestonesOnly) {
+        tasks = tasks.filter(t => t.resource_subtype === 'milestone');
+      }
+
+      if (filters.filterField && filters.filterField !== '(none)') {
+        tasks = tasks.filter(t => {
+          const cf = (t.custom_fields || []).find(f => f.name === filters.filterField);
+          return cf && cf.display_value === filters.filterValue;
+        });
+      }
+
+      // mapping uses statusField / noteField
+      function getCFValue(task, fieldName) {
+        if (!fieldName || fieldName === '(none)') return '';
+        const cf = (task.custom_fields || []).find(f => f.name === fieldName);
+        return (cf && cf.display_value) ? cf.display_value : '';
+      }
+
+      const sectionMap = {};
+
+      for (const task of tasks) {
+        const sectionName = task.memberships?.[0]?.section?.name || 'Other';
+        if (!sectionMap[sectionName]) sectionMap[sectionName] = [];
+        sectionMap[sectionName].push({
+          title: task.name || '',
+          type: task.resource_subtype === 'milestone' ? 'milestone' : 'task',
+          due_date: task.due_on || '',
+          launch_date: '',
+          client_status: getCFValue(task, mapping.statusField),
+          client_note: getCFValue(task, mapping.noteField),
+        });
+      }
+
+      for (const sectionName of Object.keys(sectionMap)) {
+        sectionMap[sectionName].sort((a, b) => {
+          if (!a.due_date && !b.due_date) return 0;
+          if (!a.due_date) return 1;
+          if (!b.due_date) return -1;
+          return a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : 0;
+        });
+      }
+
+      const sections = [];
+      const seenSections = new Set();
+
+      for (const name of sectionOrder) {
+        if (sectionMap[name]) {
+          sections.push({ name, items: sectionMap[name] });
+          seenSections.add(name);
+        }
+      }
+
+      for (const name of Object.keys(sectionMap)) {
+        if (!seenSections.has(name) && name !== 'Other') {
+          sections.push({ name, items: sectionMap[name] });
+          seenSections.add(name);
+        }
+      }
+
+      if (sectionMap['Other'] && !seenSections.has('Other')) {
+        sections.push({ name: 'Other', items: sectionMap['Other'] });
+      }
+
+      return {
+        project: {
+          name: projectMeta?.name || '',
+          status: projectLevel.statusOverride || '',
+          primary_contact: projectLevel.contact || '',
+          last_updated: projectLevel.lastUpdated || '',
+        },
+        sections,
+      };
+    }
+
+    // ─── Config Builder ───────────────────────────────────────────────────────
+
+    function buildConfig(state) {
+      const { display } = state;
+      return {
+        brand: display.brand || 'gravity',
+        showContact: !!display.showContact,
+        showNotes: !!display.showNotes,
+        showLaunch: !!display.showLaunch,
+      };
+    }
+
+    // ─── STEP 3 ───────────────────────────────────────────────────────────────
+
+    const STEP3 = {
+      init() {
+        const container = document.getElementById('s3-preview');
+        if (!container) return;
+
+        const projectData = buildProjectData(window.STATE);
+        const { project, sections } = projectData;
+        const totalTasks = sections.reduce((sum, s) => sum + s.items.length, 0);
+
+        let html = '';
+
+        // Project header
+        html += `<div style="margin-bottom:20px;">`;
+        html += `<h2 style="margin:0 0 6px;font-size:1.3rem;color:#1a1a2e;">${escHtml(project.name)}</h2>`;
+
+        if (project.status) {
+          const badgeColor = getStatusColor(project.status);
+          html += `<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:0.78rem;font-weight:600;background:${badgeColor.bg};color:${badgeColor.text};">${escHtml(project.status)}</span>`;
+        }
+
+        if (project.primary_contact) {
+          html += `<span style="margin-left:12px;font-size:0.85rem;color:#555;">Contact: <strong>${escHtml(project.primary_contact)}</strong></span>`;
+        }
+
+        if (project.last_updated) {
+          html += `<span style="margin-left:12px;font-size:0.82rem;color:#888;">Updated: ${escHtml(project.last_updated)}</span>`;
+        }
+
+        html += `</div>`;
+
+        html += `<p style="font-size:0.85rem;color:#666;margin:0 0 16px;">${totalTasks} task${totalTasks !== 1 ? 's' : ''} across ${sections.length} section${sections.length !== 1 ? 's' : ''}</p>`;
+
+        for (const section of sections) {
+          html += `<div style="margin-bottom:24px;">`;
+          html += `<div style="background:#f0f0f4;border-radius:6px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">`;
+          html += `<span style="font-weight:600;font-size:0.92rem;color:#333;">${escHtml(section.name)}</span>`;
+          html += `<span style="font-size:0.78rem;color:#777;background:#e0e0e8;border-radius:10px;padding:1px 9px;">${section.items.length}</span>`;
+          html += `</div>`;
+
+          const previewItems = section.items.slice(0, 3);
+
+          if (previewItems.length === 0) {
+            html += `<p style="font-size:0.82rem;color:#aaa;padding:4px 14px;">No items</p>`;
+          } else {
+            html += `<table style="width:100%;border-collapse:collapse;font-size:0.83rem;">`;
+            html += `<thead><tr style="border-bottom:1px solid #e8e8ee;">`;
+            html += `<th style="text-align:left;padding:5px 10px;color:#888;font-weight:500;width:40%;">Title</th>`;
+            html += `<th style="text-align:left;padding:5px 10px;color:#888;font-weight:500;width:15%;">Due</th>`;
+            html += `<th style="text-align:left;padding:5px 10px;color:#888;font-weight:500;width:20%;">Status</th>`;
+            html += `<th style="text-align:left;padding:5px 10px;color:#888;font-weight:500;width:25%;">Note</th>`;
+            html += `</tr></thead><tbody>`;
+
+            for (const item of previewItems) {
+              const isMilestone = item.type === 'milestone';
+              html += `<tr style="border-bottom:1px solid #f4f4f8;">`;
+              html += `<td style="padding:6px 10px;color:#222;">${isMilestone ? '◆ ' : ''}${escHtml(item.title)}</td>`;
+              html += `<td style="padding:6px 10px;color:#555;">${escHtml(item.due_date)}</td>`;
+              html += `<td style="padding:6px 10px;color:#555;">${escHtml(item.client_status)}</td>`;
+              html += `<td style="padding:6px 10px;color:#777;font-style:${item.client_note ? 'normal' : 'italic'};">${item.client_note ? escHtml(item.client_note) : ''}</td>`;
+              html += `</tr>`;
+            }
+
+            html += `</tbody></table>`;
+
+            if (section.items.length > 3) {
+              html += `<p style="font-size:0.78rem;color:#aaa;padding:4px 14px 0;">… and ${section.items.length - 3} more item${section.items.length - 3 !== 1 ? 's' : ''}</p>`;
+            }
+          }
+
+          html += `</div>`;
+        }
+
+        container.innerHTML = html;
+      },
+
+      async download() {
+        const projectData = buildProjectData(window.STATE);
+        const config = buildConfig(window.STATE);
+
+        let templateHtml;
+        try {
+          const response = await fetch('./index.html');
+          if (!response.ok) throw new Error('fetch failed');
+          templateHtml = await response.text();
+        } catch (_) {
+          if (typeof FALLBACK_INDEX_HTML !== 'undefined') {
+            templateHtml = FALLBACK_INDEX_HTML;
+          } else {
+            alert('Could not load index.html template.');
+            return;
+          }
+        }
+
+        // Replace CONFIG block using regex
+        const configReplacement = 'const CONFIG = ' + JSON.stringify(config, null, 2) + ';';
+        let output = templateHtml.replace(/const CONFIG = \{[\s\S]*?\};/, configReplacement);
+
+        // Replace PROJECT_DATA block using regex
+        const projectDataReplacement = 'const PROJECT_DATA = ' + JSON.stringify(projectData, null, 2) + ';';
+        output = output.replace(/const PROJECT_DATA = \{[\s\S]*?\};/, projectDataReplacement);
+
+        // Set title to project name
+        const projectName = projectData.project.name || 'client-view';
+        output = output.replace(/<title>[^<]*<\/title>/, `<title>${escHtml(projectName)}</title>`);
+
+        // Trigger download
+        const blob = new Blob([output], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-client-view.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      },
+    };
+
+    // ─── WIZARD Controller ────────────────────────────────────────────────────
+
+    const WIZARD = {
+      currentStep: 1,
+
+      goToStep(n) {
+        // Hide all step panels
+        document.querySelectorAll('.step-panel').forEach(panel => {
+          panel.classList.add('hidden');
+        });
+
+        // Show target panel
+        const targetPanel = document.getElementById(`step-${n}-panel`);
+        if (targetPanel) targetPanel.classList.remove('hidden');
+
+        // Update stepper UI — CSS uses .active and .completed (no step- prefix)
+        const totalSteps = 3;
+        for (let i = 1; i <= totalSteps; i++) {
+          const stepEl = document.getElementById(`stepper-step-${i}`);
+          if (!stepEl) continue;
+          stepEl.classList.remove('active', 'completed');
+          if (i < n) stepEl.classList.add('completed');
+          else if (i === n) stepEl.classList.add('active');
+        }
+
+        // Update connector lines
+        for (let i = 1; i < totalSteps; i++) {
+          const connector = document.getElementById(`stepper-connector-${i}`);
+          if (!connector) continue;
+          if (i < n) connector.classList.add('completed');
+          else connector.classList.remove('completed');
+        }
+
+        // Update summary bars
+        this._updateSummaryBars(n);
+
+        // Init step-specific logic
+        if (n === 2) {
+          STEP2.init();
+        }
+
+        if (n === 3) {
+          STEP3.init();
+        }
+
+        // Scroll to top of wizard
+        const wizard = document.getElementById('wizard');
+        if (wizard) {
+          wizard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        this.currentStep = n;
+      },
+
+      back() {
+        if (this.currentStep > 1) this.goToStep(this.currentStep - 1);
+      },
+
+      _updateSummaryBars(activeStep) {
+        if (!window.STATE) return;
+
+        const s1Bar = document.getElementById('s1-summary-bar');
+        const s1BarText = document.getElementById('s1-summary-bar-text');
+        if (s1Bar && activeStep > 1) {
+          const projectName = window.STATE.projectMeta?.name || window.STATE.projectGid || '—';
+          if (s1BarText) s1BarText.textContent = `Project: ${projectName}`;
+          s1Bar.classList.remove('hidden');
+        }
+
+        const s2Bar = document.getElementById('s2-summary-bar');
+        const s2BarText = document.getElementById('s2-summary-bar-text');
+        if (s2Bar && activeStep > 2) {
+          const count = window.STATE.rawTasks.length;
+          if (s2BarText) s2BarText.textContent = `${count} task${count !== 1 ? 's' : ''} loaded`;
+          s2Bar.classList.remove('hidden');
+        }
+      },
+    };
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getStatusColor(status) {
+      const s = (status || '').toLowerCase();
+      if (s.includes('on track') || s.includes('green')) return { bg: '#d4edda', text: '#1a6b2e' };
+      if (s.includes('at risk') || s.includes('yellow')) return { bg: '#fff3cd', text: '#856404' };
+      if (s.includes('off track') || s.includes('red')) return { bg: '#f8d7da', text: '#721c24' };
+      if (s.includes('complete') || s.includes('done')) return { bg: '#d1ecf1', text: '#0c5460' };
+      return { bg: '#e9ecef', text: '#495057' };
+    }
+
+    // ─── Page Init ────────────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+      window.STATE = {
+        token: '',
+        projectGid: '',
+        projectMeta: null,
+        rawTasks: [],
+        customFieldNames: [],
+        sectionOrder: [],
+        mapping: { statusField: '', noteField: '' },
+        filters: {
+          includeCompleted: false,
+          milestonesOnly: false,
+          filterField: '',
+          filterValue: '',
+        },
+        projectLevel: { contact: '', statusOverride: '', lastUpdated: '' },
+        display: {
+          brand: 'gravity',
+          showContact: true,
+          showNotes: true,
+          showLaunch: true,
+        },
+      };
+
+      window.WIZARD = WIZARD;
+
+      STEP1.init();
+      WIZARD.goToStep(1);
+
+      document.getElementById('s2-back')?.addEventListener('click', () => WIZARD.back());
+      document.getElementById('s2-submit')?.addEventListener('click', () => STEP2.submit());
+      document.getElementById('s3-back')?.addEventListener('click', () => WIZARD.back());
+      document.getElementById('s3-download')?.addEventListener('click', () => STEP3.download());
+
+      document.getElementById('s1-summary-edit')?.addEventListener('click', () => WIZARD.goToStep(1));
+      document.getElementById('s2-summary-edit')?.addEventListener('click', () => WIZARD.goToStep(2));
+    });
+  </script>
+</body>
+</html>
